@@ -33,6 +33,11 @@
 #include "network/multiplayer_setup.h"
 #include "network/netconnect.h"
 #include "network/network.h"
+
+#ifndef _WIN32
+#include <arpa/inet.h>
+#endif
+
 #include "util/util.h"
 #include "version.h"
 
