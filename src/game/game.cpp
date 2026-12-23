@@ -861,7 +861,10 @@ QCoro::Task<void> StartMap(const std::filesystem::path &filepath, const bool cle
 		vector::remove(Containers, container);
 
 		if (!load_game_file.empty()) {
-			engine_interface::get()->load_game_deferred(load_game_file);
+			//start the load only after the code that ran this map has finished its cleanup (which resets the game settings and the current campaign); otherwise that cleanup would wipe the campaign of the game just loaded
+			QTimer::singleShot(0, [filepath = load_game_file]() {
+				engine_interface::get()->load_game_deferred(filepath);
+			});
 			load_game_file.clear();
 		}
 	} catch (...) {
