@@ -1,6 +1,6 @@
 # Building and running Wyrmsun on a modern Linux distro
 
-This fork of [Wyrmgus](https://github.com/Andrettin/Wyrmgus) (the engine) builds and runs [Wyrmsun](https://github.com/Andrettin/Wyrmsun) on **Ubuntu 24.04 LTS with GCC 14 and Qt 6.10.3**. Upstream is developed mainly on Windows with MSVC. Building it on Linux needed four engine fixes and three game-data fixes, which are in this fork on the `local-linux-fixes` branch and tagged `linux-fixes-v1`.
+This fork of [Wyrmgus](https://github.com/Andrettin/Wyrmgus) (the engine) builds and runs [Wyrmsun](https://github.com/Andrettin/Wyrmsun) on **Ubuntu 24.04 LTS with GCC 14 and Qt 6.10.3**. Upstream is developed mainly on Windows with MSVC. Building it on Linux needed four engine fixes and three game-data fixes, plus a resizable game window, which are in this fork on the `local-linux-fixes` branch and tagged `linux-fixes-v1`.
 
 Tested December 2026 against upstream Wyrmgus `e4f8e54` (Aug 2025), Archimedes `a564b02` and Wyrmsun `f0330d2` (Apr 2025). In testing, the game loaded its database, played music and ran campaign scenarios through to completion, and save/load worked.
 
@@ -126,6 +126,7 @@ Settings and saves live in `~/.local/share/Wyrmsun/`. A copy of the game that's 
 | --- | --- | --- | --- |
 | `240b497` | `interface/dialogs/LoadGameDialog.qml`, `SaveGameDialog.qml`, `menus/LoadMapMenu.qml`, `Launcher.qml` | The file dialogs read `fileUrl`, the Qt 5 property name. Qt 6's `FileDialog` calls it `selectedFile`, so Load Game, Save Game and Load Map silently did nothing. | Use `selectedFile`. |
 | `918b4b9` | `interface/dialogs/SaveGameDialog.qml` | Qt 6's `FileDialog` defaults to opening an existing file, so the Save dialog had no field for a new name. | `fileMode: FileDialog.SaveFile`. |
+| `0b59f36` | `interface/Main.qml`, `menus/VideoAndAudioOptionsMenu.qml` | In windowed mode the window's minimum and maximum size were both fixed to the chosen size, with no maximize button, so it couldn't be resized by dragging. | Allow any size from the interface's minimum (800×600 at scale 1) upwards, add the maximize button, remember the size, and keep a custom size in the Options list. |
 | `0028638` | `scripts/civilizations/germanic/quests.lua` | *On the Vanaquisl* required destroying a `unit-germanic-town-hall` owned by the Vana, but the Celtic Vana build `unit_gaulish_town_hall`, so the scenario could never be won. | Match the `town_hall` unit class. |
 
 ## Troubleshooting
