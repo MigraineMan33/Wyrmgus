@@ -433,6 +433,7 @@ void game::save(const std::filesystem::path &filepath) const
 	file.printf("SetCurrentTotalHours(%" PRIu64 ")\n", this->get_current_total_hours());
 
 	file.printf("SetGodMode(%s)\n", GodMode ? "true" : "false");
+	file.printf("SetFreeCosts(%s)\n", FreeCostsCheat ? "true" : "false");
 
 	SaveUnitTypes(file);
 	SaveUpgrades(file);
@@ -1741,6 +1742,20 @@ static int CclGetGodMode(lua_State *l)
 	return 1;
 }
 
+static int CclSetFreeCosts(lua_State *l)
+{
+	LuaCheckArgs(l, 1);
+	FreeCostsCheat = LuaToBoolean(l, 1);
+	return 0;
+}
+
+static int CclGetFreeCosts(lua_State *l)
+{
+	LuaCheckArgs(l, 0);
+	lua_pushboolean(l, FreeCostsCheat);
+	return 1;
+}
+
 /**
 **  Set resource harvesting speed (deprecated).
 **
@@ -2039,6 +2054,8 @@ void LuaRegisterModules()
 
 	lua_register(Lua, "SetGodMode", CclSetGodMode);
 	lua_register(Lua, "GetGodMode", CclGetGodMode);
+	lua_register(Lua, "SetFreeCosts", CclSetFreeCosts);
+	lua_register(Lua, "GetFreeCosts", CclGetFreeCosts);
 
 	lua_register(Lua, "SetSpeedResourcesHarvest", CclSetSpeedResourcesHarvest);
 	lua_register(Lua, "SetSpeedResourcesReturn", CclSetSpeedResourcesReturn);

@@ -111,6 +111,7 @@
 #include "translator.h"
 #include "ui/button.h"
 #include "ui/button_cmd.h"
+#include "ui/interface.h"
 #include "ui/ui.h"
 #include "unit/unit.h"
 #include "unit/unit_class.h"
@@ -4193,6 +4194,10 @@ check_limits_result CPlayer::check_limits(const unit_type &type) const
 */
 int CPlayer::CheckCosts(const resource_map<int> &costs, const bool notify) const
 {
+	if (FreeCostsCheat && this == CPlayer::GetThisPlayer()) {
+		return 0;
+	}
+
 	bool sound_played = false;
 	int err = 0;
 
@@ -4251,6 +4256,10 @@ int CPlayer::CheckUnitType(const wyrmgus::unit_type &type, bool hire) const
 */
 void CPlayer::AddCosts(const int *costs)
 {
+	if (FreeCostsCheat && this == CPlayer::GetThisPlayer()) {
+		return;
+	}
+
 	for (int i = 1; i < MaxCosts; ++i) {
 		change_resource(wyrmgus::resource::get_all()[i], costs[i], false);
 	}
@@ -4278,6 +4287,10 @@ void CPlayer::AddUnitType(const wyrmgus::unit_type &type, bool hire)
 */
 void CPlayer::AddCostsFactor(const resource_map<int> &costs, const int factor)
 {
+	if (FreeCostsCheat && this == CPlayer::GetThisPlayer()) {
+		return;
+	}
+
 	if (factor == 0) {
 		return;
 	}
@@ -4293,6 +4306,10 @@ void CPlayer::AddCostsFactor(const resource_map<int> &costs, const int factor)
 
 void CPlayer::subtract_costs(const resource_map<int> &costs)
 {
+	if (FreeCostsCheat && this == CPlayer::GetThisPlayer()) {
+		return;
+	}
+
 	for (const auto &[resource, cost] : costs) {
 		if (resource == defines::get()->get_time_resource()) {
 			continue;
@@ -4324,6 +4341,10 @@ void CPlayer::SubUnitType(const wyrmgus::unit_type &type, bool hire)
 */
 void CPlayer::SubCostsFactor(const resource_map<int> &costs, const int factor)
 {
+	if (FreeCostsCheat && this == CPlayer::GetThisPlayer()) {
+		return;
+	}
+
 	for (const auto &[resource, cost] : costs) {
 		if (resource == defines::get()->get_time_resource()) {
 			continue;

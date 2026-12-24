@@ -96,6 +96,7 @@ std::string UiGroupKeys = DefaultGroupKeys;		/// Up to 11 keys, last unselect. D
 char SkipGameCycle;								/// Skip the next game cycle
 enum interface_state current_interface_state;	/// Current interface state
 bool GodMode;									/// Invincibility cheat
+bool FreeCostsCheat = false;					/// Development cheat: costs are neither checked nor charged for the human player
 CUnit *LastIdleWorker;							/// Last called idle worker
 //Wyrmgus start
 CUnit *LastLevelUpUnit;							/// Last called level up unit

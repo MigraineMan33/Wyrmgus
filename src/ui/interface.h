@@ -122,6 +122,7 @@ constexpr int ScrollRightDown = 10; /// scroll right + down
 extern char SkipGameCycle;
 /// Invincibility cheat
 extern bool GodMode;
+extern bool FreeCostsCheat; /// development cheat: the human player's units, buildings and research cost nothing
 /// Flag telling if the SDL window is visible
 extern bool IsSDLWindowVisible;
 

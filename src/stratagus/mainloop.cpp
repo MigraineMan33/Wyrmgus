@@ -546,6 +546,7 @@ QCoro::Task<void> GameMainLoop()
 	ReplayRevealMap = 0;
 	game::get()->set_paused(false);
 	GodMode = false;
+	FreeCostsCheat = false;
 
 	SetCallbacks(old_callbacks);
 
