@@ -271,7 +271,8 @@ static int CclRevealMap(lua_State *l)
 	//Wyrmgus end
 	//Wyrmgus start
 //	if (CclInConfigFile || !CMap::get()->Fields) {
-	if (CclInConfigFile || CMap::get()->MapLayers.size() == 0) {
+	//a map script runs while the game is still being created, before the minimap exists: defer the reveal to the end of game creation, which happens after the minimap is created
+	if (CclInConfigFile || CMap::get()->MapLayers.size() == 0 || GameEstablishing) {
 	//Wyrmgus end
 		FlagRevealMap = 1;
 	} else {
