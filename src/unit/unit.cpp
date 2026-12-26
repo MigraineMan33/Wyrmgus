@@ -383,6 +383,7 @@ void CUnit::Init()
 
 	this->ref.reset();
 	this->ReleaseCycle = 0;
+	this->replaced_ontop_player_index = -1;
 	this->PlayerSlot = static_cast<size_t>(-1);
 	this->units_inside.clear();
 	this->BoardCount = 0;
@@ -635,6 +636,8 @@ void CUnit::ReplaceOnTop(CUnit &replaced_unit)
 	this->Variable[GIVERESOURCE_INDEX].Max = replaced_unit.Variable[GIVERESOURCE_INDEX].Max;
 	this->Variable[GIVERESOURCE_INDEX].Enable = replaced_unit.Variable[GIVERESOURCE_INDEX].Enable;
 	
+	this->replaced_ontop_player_index = replaced_unit.Player != nullptr ? replaced_unit.Player->get_index() : -1;
+
 	replaced_unit.Remove(nullptr); // Destroy building beneath
 	UnitLost(replaced_unit);
 	replaced_unit.clear_orders();
@@ -650,7 +653,11 @@ void CUnit::restore_ontop()
 	//Wyrmgus end
 	if (b != nullptr) {
 		if (b->ReplaceOnDie && (this->Type->get_given_resource() == nullptr || this->ResourcesHeld != 0) && this->MapLayer != nullptr) {
-			CUnit *temp = MakeUnitAndPlace(this->tilePos, *b->Parent, CPlayer::get_neutral_player(), this->MapLayer->ID);
+			CPlayer *restored_owner = CPlayer::get_neutral_player();
+			if (this->replaced_ontop_player_index >= 0 && this->replaced_ontop_player_index < static_cast<int>(CPlayer::Players.size()) && CPlayer::Players[this->replaced_ontop_player_index]->is_alive()) {
+				restored_owner = CPlayer::Players[this->replaced_ontop_player_index].get();
+			}
+			CUnit *temp = MakeUnitAndPlace(this->tilePos, *b->Parent, restored_owner, this->MapLayer->ID);
 			if (temp == nullptr) {
 				DebugPrint("Unable to allocate Unit");
 			} else {

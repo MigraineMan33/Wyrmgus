@@ -267,6 +267,9 @@ public:
 	//Wyrmgus end
 	void restore_ontop();
 
+	//index of the player who owned the unit this one replaced on top (e.g. a zoned lot), restored to them on death; -1 means the neutral player (not saved)
+	int replaced_ontop_player_index = -1;
+
 	void set_experience(const int amount);
 	void change_experience(const int base_amount, const int around_range = 0); //around_range is the range around the unit that other units of the same player will receive experience
 	void IncreaseLevel(int level_quantity, bool automatic_learning = true);
