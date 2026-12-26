@@ -971,13 +971,21 @@ void CViewport::draw_map_fog_of_war(std::vector<std::function<void(renderer *)>>
 	int dy = this->get_top_left_pos().y() - Offset.y;
 	ey = this->get_bottom_right_pos().y();
 
+	//the viewport can extend past the map's edges (e.g. a map smaller than the window), so skip tiles outside the map, as for_each_map_tile does; otherwise a negative or past-the-end index reads outside the visible table
+	const int map_width = UI.CurrentMapLayer->get_width();
+	const int map_height = UI.CurrentMapLayer->get_height();
+	int tile_y = MapPos.y;
+
 	while (dy <= ey) {
 		sx = MapPos.x + sy;
+		int tile_x = MapPos.x;
 		int dx = this->get_top_left_pos().x() - Offset.x;
 		while (dx <= ex) {
+			if (tile_x < 0 || tile_x >= map_width || tile_y < 0 || tile_y >= map_height) {
+				//outside the map: nothing to draw
 			//Wyrmgus start
-//			if (VisibleTable[sx]) {
-			if (VisibleTable[UI.CurrentMapLayer->ID][sx]) {
+//			} else if (VisibleTable[sx]) {
+			} else if (VisibleTable[UI.CurrentMapLayer->ID][sx]) {
 			//Wyrmgus end
 				DrawFogOfWarTile(sx, sy, dx, dy, render_commands);
 			} else {
@@ -986,9 +994,11 @@ void CViewport::draw_map_fog_of_war(std::vector<std::function<void(renderer *)>>
 				});
 			}
 			++sx;
+			++tile_x;
 			dx += defines::get()->get_scaled_tile_width();
 		}
 		sy += UI.CurrentMapLayer->get_width();
+		++tile_y;
 		dy += defines::get()->get_scaled_tile_height();
 	}
 }
