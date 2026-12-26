@@ -2947,6 +2947,14 @@ void CUnit::spawn_units()
 		spawned_units = this->Type->get_spawned_units();
 	}
 
+	for (const wyrmgus::unit_class *spawned_unit_class : this->Type->get_spawned_unit_classes()) {
+		const unit_type *spawned_unit_type = this->Player->get_class_unit_type(spawned_unit_class);
+
+		if (spawned_unit_type != nullptr) {
+			spawned_units.push_back(spawned_unit_type);
+		}
+	}
+
 	if (!this->Type->get_neutral_spawned_units().empty() && this->Player->is_neutral_player()) {
 		vector::merge(spawned_units, this->Type->get_neutral_spawned_units());
 	}
@@ -3020,11 +3028,20 @@ void CUnit::spawn_units(const std::vector<const unit_type *> &spawned_types)
 
 	weighted_average_demand /= static_cast<int>(weighted_spawned_types.size());
 
-	//1% chance to spawn a unit in a second, with the chance decreasing proportionally to the weighted average demand
-	const int random_chance = 100 * std::max(weighted_average_demand, 1);
-	const int random_result = random::get()->generate(random_chance);
-	if (random_result != 0) {
-		return;
+	const int spawn_interval = this->Type->get_spawn_interval();
+
+	if (spawn_interval > 0) {
+		//a chance of 1 in the spawn interval each second, so that spawns happen on average once per interval
+		if (random::get()->generate(spawn_interval) != 0) {
+			return;
+		}
+	} else {
+		//1% chance to spawn a unit in a second, with the chance decreasing proportionally to the weighted average demand
+		const int random_chance = 100 * std::max(weighted_average_demand, 1);
+		const int random_result = random::get()->generate(random_chance);
+		if (random_result != 0) {
+			return;
+		}
 	}
 
 	const int max_spawned_demand = this->Type->get_max_spawned_demand();
@@ -3034,13 +3051,27 @@ void CUnit::spawn_units(const std::vector<const unit_type *> &spawned_types)
 		spawned_unit_player = CPlayer::get_neutral_player();
 	}
 
-	const int spawned_demand = this->get_nearby_spawned_demand(spawned_types, spawned_unit_player);
+	if (max_spawned_demand > 0) {
+		const int spawned_demand = this->get_nearby_spawned_demand(spawned_types, spawned_unit_player);
 
-	if (spawned_demand >= max_spawned_demand) {
-		return;
+		if (spawned_demand >= max_spawned_demand) {
+			return;
+		}
 	}
 
 	const unit_type *spawned_type = vector::get_random(weighted_spawned_types);
+
+	if (spawn_interval > 0) {
+		//spawning with an interval stops, silently, when the owner lacks the housing (food supply) for the spawned unit, or is at a unit limit
+		const int spawned_type_demand = spawned_type->Stats[spawned_unit_player->get_index()].Variables[DEMAND_INDEX].Value;
+		if (spawned_type_demand > 0 && spawned_unit_player->get_demand() + spawned_type_demand > spawned_unit_player->get_supply()) {
+			return;
+		}
+
+		if ((spawned_unit_player->GetUnitCount() - spawned_unit_player->NumBuildings) >= spawned_unit_player->UnitLimit || spawned_unit_player->GetUnitCount() >= spawned_unit_player->TotalUnitLimit) {
+			return;
+		}
+	}
 
 	CUnit *spawned_unit = MakeUnit(*spawned_type, spawned_unit_player);
 	spawned_unit->drop_out_on_side(spawned_unit->Direction, this);

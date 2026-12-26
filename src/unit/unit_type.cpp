@@ -856,6 +856,14 @@ void unit_type::process_gsml_scope(const gsml_data &scope)
 		for (const std::string &value : values) {
 			this->spawned_units.push_back(unit_type::get(value));
 		}
+	} else if (tag == "spawned_unit_classes") {
+		if (gsml_operator == gsml_operator::assignment) {
+			this->spawned_unit_classes.clear();
+		}
+
+		for (const std::string &value : values) {
+			this->spawned_unit_classes.push_back(wyrmgus::unit_class::get(value));
+		}
 	} else if (tag == "neutral_spawned_units") {
 		if (gsml_operator == gsml_operator::assignment) {
 			this->neutral_spawned_units.clear();
@@ -1268,10 +1276,14 @@ void unit_type::check() const
 		}
 	}
 
-	if (!this->get_spawned_units().empty() || !this->get_neutral_spawned_units().empty()) {
-		if (this->get_max_spawned_demand() == 0) {
-			throw std::runtime_error("Unit type \"" + this->get_identifier() + "\" has spawned units, but no maximum spawned demand.");
+	if (!this->get_spawned_units().empty() || !this->get_neutral_spawned_units().empty() || !this->get_spawned_unit_classes().empty()) {
+		if (!this->spawns_units()) {
+			throw std::runtime_error("Unit type \"" + this->get_identifier() + "\" has spawned units, but neither a maximum spawned demand nor a spawn interval.");
 		}
+	}
+
+	if (this->get_spawn_interval() < 0) {
+		throw std::runtime_error("Unit type \"" + this->get_identifier() + "\" has a negative spawn interval.");
 	}
 
 	if (this->get_preconditions() != nullptr) {
@@ -1651,6 +1663,8 @@ void unit_type::set_parent(const unit_type *parent_type)
 	this->spawned_units = parent_type->spawned_units;
 	this->neutral_spawned_units = parent_type->neutral_spawned_units;
 	this->max_spawned_demand = parent_type->max_spawned_demand;
+	this->spawned_unit_classes = parent_type->spawned_unit_classes;
+	this->spawn_interval = parent_type->spawn_interval;
 	this->Drops = parent_type->Drops;
 	this->AiDrops = parent_type->AiDrops;
 	this->DropSpells = parent_type->DropSpells;

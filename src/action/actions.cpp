@@ -628,7 +628,8 @@ static void UnitActionsEachSecond(UNITP_ITERATOR begin, UNITP_ITERATOR end)
 		// 2) Buffs...
 		HandleBuffsEachSecond(unit);
 
-		if (unit.Type->get_max_spawned_demand() > 0) {
+		//a unit spawning at an interval (e.g. a residence) spawns nothing while under construction or otherwise unusable; other spawners keep their old behavior
+		if (unit.Type->spawns_units() && !(unit.Type->get_spawn_interval() > 0 && unit.IsUnusable(false))) {
 			unit.spawn_units();
 		}
 	}

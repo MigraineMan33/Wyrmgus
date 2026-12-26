@@ -537,6 +537,7 @@ class unit_type final : public detailed_data_entry, public data_type<unit_type>
 	Q_PROPERTY(wyrmgus::terrain_type* terrain_type MEMBER terrain_type)
 	Q_PROPERTY(CUpgrade* elixir MEMBER elixir)
 	Q_PROPERTY(int max_spawned_demand MEMBER max_spawned_demand READ get_max_spawned_demand)
+	Q_PROPERTY(int spawn_interval MEMBER spawn_interval READ get_spawn_interval)
 	Q_PROPERTY(QVariantList traits READ get_traits_qvariant_list NOTIFY changed)
 	Q_PROPERTY(wyrmgus::unit_type* corpse_type MEMBER corpse_type READ get_corpse_type)
 	Q_PROPERTY(int repair_hp MEMBER repair_hp READ get_repair_hp)
@@ -913,6 +914,21 @@ public:
 		return this->max_spawned_demand;
 	}
 
+	const std::vector<const wyrmgus::unit_class *> &get_spawned_unit_classes() const
+	{
+		return this->spawned_unit_classes;
+	}
+
+	int get_spawn_interval() const
+	{
+		return this->spawn_interval;
+	}
+
+	bool spawns_units() const
+	{
+		return this->get_max_spawned_demand() > 0 || this->get_spawn_interval() > 0;
+	}
+
 	const std::vector<const CUpgrade *> &get_affixes() const
 	{
 		return this->affixes;
@@ -1136,6 +1152,8 @@ private:
 	std::vector<const unit_type *> spawned_units;
 	std::vector<const unit_type *> neutral_spawned_units;
 	int max_spawned_demand = 0; //the maximum amount of total food demand the nearby units of the spawned unit types for this unit type can have before spawning stops
+	std::vector<const wyrmgus::unit_class *> spawned_unit_classes; //unit classes spawned, resolved to the owner's unit type for each class
+	int spawn_interval = 0; //if set, the average number of seconds between spawns, instead of the default rate; spawning then also stops when the owner lacks the food supply (housing) for the spawned unit
 public:
 	std::vector<unit_type *> Drops;			/// Units which can spawn upon death (i.e. items).
 	std::vector<unit_type *> AiDrops;		/// Units which can spawn upon death (i.e. items), only for AI-controlled units.
