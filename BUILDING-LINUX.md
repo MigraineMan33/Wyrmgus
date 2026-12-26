@@ -1,6 +1,6 @@
 # Building and running Wyrmsun on a modern Linux distro
 
-This fork of [Wyrmgus](https://github.com/Andrettin/Wyrmgus) (the engine) builds and runs [Wyrmsun](https://github.com/Andrettin/Wyrmsun) on **Ubuntu 24.04 LTS with GCC 14 and Qt 6.10.3**. Upstream is developed mainly on Windows with MSVC. Building it on Linux needed four engine fixes and three game-data fixes, plus a resizable game window, which are in this fork on the `local-linux-fixes` branch and tagged `linux-fixes-v1`.
+This fork of [Wyrmgus](https://github.com/Andrettin/Wyrmgus) (the engine) builds and runs [Wyrmsun](https://github.com/Andrettin/Wyrmsun) on **Ubuntu 24.04 LTS with GCC 14 and Qt 6.10.3**. Upstream is developed mainly on Windows with MSVC. Building it on Linux needed four engine fixes and three game-data fixes, plus a resizable game window and a fog-of-war crash fix it needed. They're in this fork on the `local-linux-fixes` branch; the latest set is tagged `linux-fixes-v3`.
 
 Tested December 2026 against upstream Wyrmgus `e4f8e54` (Aug 2025), Archimedes `a564b02` and Wyrmsun `f0330d2` (Apr 2025). In testing, the game loaded its database, played music and ran campaign scenarios through to completion, and save/load worked.
 
@@ -119,6 +119,7 @@ Settings and saves live in `~/.local/share/Wyrmsun/`. A copy of the game that's 
 | Archimedes `d6c1ba8` | `src/database/database.cpp` | The database loader compares Qt property type names as text. With libstdc++, Qt reports `std::__cxx11::basic_string<char>` and `std::filesystem::__cxx11::path`, so every string or path property fails with *Unknown type (...) for object reference property*, and the game quits with exit code 1 while loading the database, printing nothing. | A `normalize_type_name()` helper strips `__cxx11::` and maps `std::basic_string<char>` to `std::string`. It's applied wherever a type name is read and in both type-name registration functions. |
 | Wyrmgus `a77d183` | `src/network/net_message.cpp` | `htonl`, `htons`, `ntohl`, `ntohs` are undeclared. | `#include <arpa/inet.h>` inside `#ifndef _WIN32`. |
 | Wyrmgus `0bdd19c` | `src/game/game.cpp` | Loading a save from the in-game menu started the load before the old game's cleanup ran, and that cleanup (`GameSettings.reset()`, `set_current_campaign(nullptr)`) wiped the loaded game's campaign. Quests still completed, but a finished scenario showed no Victory screen, and later saves had no `current_campaign`. | Start the pending load with `QTimer::singleShot(0, ...)`, after the cleanup. |
+| Wyrmgus `e341561` | `src/map/map_fog.cpp` | With a resizable window, a map narrower or shorter than the window lets the view extend past the map's edge. The fog-of-war drawing then indexed its table with negative or past-the-end tile positions and crashed on the first frame. | Skip tiles outside the map when drawing fog of war, as the terrain drawing already does. |
 
 ### Game data (Wyrmsun)
 
